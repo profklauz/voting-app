@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Create Poll - Voting App{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <h1 class="mb-4">Create New Poll</h1>
+        <form method="POST" action="{{ url_for('main.create') }}">
+            {{ form.hidden_tag() }}
+            <div class="mb-3">
+                {{ form.question.label(class="form-label") }}
+                {{ form.question(class="form-control", placeholder="Enter your question") }}
+                {% if form.question.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.question.errors[0] }}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div id="options-container">
+                {% for option in form.options %}
+                    <div class="mb-3 option-row">
+                        <div class="input-group">
+                            {{ option(class="form-control", placeholder="Option " ~ loop.index) }}
+                            {% if loop.index > 2 %}
+                                <button type="button" class="btn btn-danger remove-option">Remove</button>
+                            {% endif %}
+                        </div>
+                        {% if option.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ option.errors[0] }}
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="mb-3">
+                <button type="button" class="btn btn-secondary" id="add-option">Add Option</button>
+            </div>
+
+            <div class="mb-3">
+                {{ form.days.label(class="form-label") }}
+                {{ form.days(class="form-control", min="1", max="30") }}
+                <div class="form-text">Number of days until the poll expires</div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Create Poll</button>
+            <a href="{{ url_for('main.index') }}" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const container = document.getElementById('options-container');
+    const addButton = document.getElementById('add-option');
+    let optionCount = {{ form.options.entries|length }};
+
+    // Add new option
+    addButton.addEventListener('click', function() {
+        const newOption = document.createElement('div');
+        newOption.className = 'mb-3 option-row';
+        newOption.innerHTML = `
+            <div class="input-group">
+                <input class="form-control" id="options-${optionCount}" name="options-${optionCount}" 
+                       placeholder="Option ${optionCount + 1}" type="text" value="">
+                <button type="button" class="btn btn-danger remove-option">Remove</button>
+            </div>
+        `;
+        container.insertBefore(newOption, addButton.parentNode);
+        optionCount++;
+    });
+
+    // Remove option
+    container.addEventListener('click', function(e) {
+        if (e.target.classList.contains('remove-option')) {
+            const optionRow = e.target.closest('.option-row');
+            if (container.querySelectorAll('.option-row').length > 2) {
+                optionRow.remove();
+            }
+        }
+    });
+});
+</script>
+
+<style>
+.option-row {
+    transition: all 0.3s ease;
+}
+
+.remove-option {
+    white-space: nowrap;
+}
+</style>
+{% endblock %}
